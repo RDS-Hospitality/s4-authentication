@@ -147,8 +147,21 @@ def test_bad_id_token_never_signs_in(make_app, fake_idp):
     other = RSAKey.generate_key(2048, {"kid": fake_idp.kid, "use": "sig", "alg": "RS256"})
     forged = fake_idp.id_token(nonce=q["nonce"], signer=other)
     resp, _ = finish_login(client, fake_idp, q, id_token=forged)
-    assert resp.status_code in (302, 303)
-    assert resp.headers["Location"] == "/auth/login"
+    # A page, not a redirect: the IdP would sign the user straight back in with the same
+    # bad token and the browser would loop.
+    assert resp.status_code == 401
+    assert 'href="/auth/login"' in resp.get_data(as_text=True)
+    assert client.get("/whoami", base_url=HTTPS).get_json()["claims"] is None
+
+
+def test_token_endpoint_refusal_shows_a_page_not_a_loop(make_app, fake_idp):
+    client = make_app().test_client()
+    _, q = start_login(client)
+    fake_idp.set_token_reply({"error": "invalid_client"}, status=400)
+    resp = client.get(f"/auth/callback?code=abc&state={q['state']}", base_url=HTTPS)
+    assert resp.status_code == 401
+    assert "Location" not in resp.headers
+    assert 'href="/auth/login"' in resp.get_data(as_text=True)
     assert client.get("/whoami", base_url=HTTPS).get_json()["claims"] is None
 
 

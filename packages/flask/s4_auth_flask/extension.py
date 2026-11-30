@@ -9,7 +9,7 @@ from markupsafe import escape
 
 import requests
 from authlib.integrations.flask_client import OAuth
-from authlib.integrations.base_client import OAuthError
+from authlib.integrations.base_client import MismatchingStateError, OAuthError
 from cachelib import SimpleCache
 from flask import Blueprint, Flask, Response, abort, after_this_request, current_app, redirect, request, session, url_for
 from flask.sessions import SessionInterface, SessionMixin
@@ -208,9 +208,11 @@ class S4Auth:
         session.sid = interface._generate_sid(interface.sid_length)
         return True
 
-    def enforce_lifetime(self) -> Any:
+    def enforce_lifetime(self, *, stamp_activity: bool = True) -> Any:
         """Idle timeout, silent refresh and throttled activity stamp for a signed-in request.
 
+        Public and static requests pass stamp_activity=False: a page left open that only
+        polls a public endpoint or loads assets is not the user being active.
         Returns a deny response when the session had to end, otherwise None.
         """
         now = _now()
@@ -223,7 +225,7 @@ class S4Auth:
             if not self._refresh(now):
                 self.end_session()
                 return deny()
-        if now - last >= _ACTIVITY_WRITE_INTERVAL:
+        if stamp_activity and now - last >= _ACTIVITY_WRITE_INTERVAL:
             session[LAST_ACTIVITY] = now
         return None
 
@@ -325,10 +327,21 @@ class S4Auth:
             except requests.RequestException:
                 _log.warning("s4-auth: identity provider unreachable at callback")
                 return _unavailable()
-            except (*_CALLBACK_FAILURES, KeyError):
+            except MismatchingStateError:
+                # A stale or replayed callback: the state it carries is no longer in this
+                # session. A fresh sign-in fixes it, and the IdP's new callback will match.
                 for key in STATE_KEYS:
                     session.pop(key, None)
                 return redirect(_login_url(), 302)
+            except (*_CALLBACK_FAILURES, KeyError) as exc:
+                # Anything else (refused code, bad token, misconfigured client) would fail the
+                # same way after a redirect, and the IdP signs the user straight back in, so a
+                # redirect loops. Stop on a page; the user retries with one click.
+                _log.warning("s4-auth: sign-in callback failed: %s", exc.__class__.__name__)
+                for key in STATE_KEYS:
+                    session.pop(key, None)
+                return _page(401, "Sign-in could not be completed",
+                             "The identity provider's answer could not be accepted.", _login_url(), "Sign in again")
             session.pop(RETURN_TO, None)
             session[TOKENS] = {
                 "id_token": token["id_token"],

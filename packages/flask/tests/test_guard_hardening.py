@@ -120,3 +120,20 @@ def test_require_role_on_public_view_denies_after_idle_timeout(client, clock):
     clock(31 * 60)
     resp = client.get("/admin-public", base_url=HTTPS, headers=HTML)
     assert resp.status_code in (302, 401, 403)
+
+
+def test_public_request_does_not_extend_an_idle_session(client, clock):
+    clock(20 * 60)
+    assert client.get("/who", base_url=HTTPS).get_json()["user"] is not None
+    clock(11 * 60)
+    # 31 minutes since the last guarded request: the public hit in between must not count.
+    resp = client.get("/reports", base_url=HTTPS, headers=HTML)
+    assert resp.status_code == 302
+    assert resp.headers["Location"].endswith("/auth/login")
+
+
+def test_guarded_request_still_extends_the_session(client, clock):
+    clock(20 * 60)
+    assert client.get("/reports", base_url=HTTPS, headers=HTML).status_code == 200
+    clock(11 * 60)
+    assert client.get("/reports", base_url=HTTPS, headers=HTML).status_code == 200

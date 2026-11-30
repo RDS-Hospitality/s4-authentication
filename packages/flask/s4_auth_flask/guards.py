@@ -121,7 +121,7 @@ def _apply_lifetime_to_exempt_request() -> None:
     if _claims() is None:
         return
     previous = session.get(RETURN_TO)
-    _auth().enforce_lifetime()
+    _auth().enforce_lifetime(stamp_activity=False)
     if previous is None:
         session.pop(RETURN_TO, None)
     else:
