@@ -22,6 +22,11 @@ Added
 - DynamoDB session store (`DYNAMODB_TABLE_SHAPE`: key `id`, TTL attribute `expiration`). The
   adapter never creates the table or AWS resources.
 - Static conformance checks over the package source.
+- Roles can come from `cognito:groups` (`S4_AUTH_ROLE_CLAIM=cognito:groups`) for apps without a
+  Hasura data layer, as well as from the pool's role Lambda.
+- A callback that fails for any reason other than stale state (refused code, invalid token,
+  misconfigured client) shows a 401 page with a sign-in link instead of redirecting into a loop.
+- Public and static requests no longer extend an idle session.
 
 Standard
 - `STANDARD.md` gains the **Server-session profile (SP)**: how C2, C3, C4, C5, C7 and C9 read

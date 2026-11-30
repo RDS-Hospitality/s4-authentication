@@ -56,7 +56,7 @@ The adapter registers three routes under `/auth`:
 | Route | Does |
 |-------|------|
 | `GET /auth/login` | Starts sign-in (redirects to Cognito). Goes straight to the landing page if already signed in. |
-| `GET /auth/callback` | Completes sign-in, verifies the ID token, issues a fresh session id, redirects (303). A stale or replayed callback redirects back to login; an IdP refusal shows a 401 page with the reason; an IdP outage shows a 503 page. |
+| `GET /auth/callback` | Completes sign-in, verifies the ID token, issues a fresh session id, redirects (303). A stale or replayed callback redirects back to login; an IdP refusal shows a 401 page with the reason; any other failure (refused code, invalid token, misconfigured client) shows a 401 page with a sign-in link instead of redirecting, because a redirect would loop; an IdP outage shows a 503 page. |
 | `POST /auth/logout` | Revokes the refresh token, deletes the server session, expires the cookie, redirects to Cognito's logout. |
 | `GET /auth/signed-out` | Where Cognito's logout lands: "You are signed out." with a sign-in link. Public; never redirects. |
 
@@ -153,10 +153,18 @@ The operator does these steps. The adapter never creates AWS resources.
    - Callback URL: `{base_url}/auth/callback`. Sign-out URL: `{base_url}/auth/signed-out`.
 2. **Domain-gate allowlist.** Add the new client id to the pool's inbound-federation
    domain-gate allowlist. On the fleet pool this is the `DOMAIN_GATE_ALLOWLIST` of the
-   domain-gate Lambda. **Without it, sign-in is refused.**
-3. **Roles (only if the app uses them).** Add the client id to the role Lambda's
-   claims-emission set, and create a Cognito group for each role. Until the client is in the
-   emission set, the token has no role claim and the adapter logs a warning once.
+   domain-gate Lambda, which the pool project's deploy script generates from its allowlist file:
+   add the entry there, because a console edit is overwritten by the next deploy. **Without it,
+   sign-in is refused.**
+3. **Roles (only if the app uses them).** Pick where the role claim comes from:
+   - **Cognito groups** (no Hasura data layer): set `S4_AUTH_ROLE_CLAIM=cognito:groups`, create
+     a group per role, and add users to it. Cognito omits the claim for a user in no group, and
+     a membership change applies from the user's next sign-in.
+   - **The pool's role Lambda** (Hasura apps): add the client id to the role Lambda's
+     claims-emission set. Until it is there, the token has no role claim.
+
+   Either way, a signed-in user without the claim is refused by role checks, and the adapter
+   logs a warning once.
 4. **Session table**, as above.
 
 ## Tests

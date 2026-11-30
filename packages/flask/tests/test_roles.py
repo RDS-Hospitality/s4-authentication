@@ -52,11 +52,21 @@ def test_warn_when_allowed_roles_empty():
     assert len(log.messages) == 1
 
 
-def test_warn_message_names_emission_set_and_claim():
+def test_warn_message_names_the_claim_and_both_remedies():
     log = Sink()
     warn_if_no_role_claim({}, "my_claim", log)
-    assert "emission set" in log.messages[0].lower()
-    assert '"my_claim"' in log.messages[0]
+    message = log.messages[0]
+    assert '"my_claim"' in message
+    assert "emission set" in message.lower()
+    assert "add the user to a group" in message.lower()
+
+
+def test_warn_message_does_not_assert_the_cause():
+    # With cognito:groups the claim is absent simply because the user is in no group;
+    # the message must not tell the operator their client is misconfigured.
+    log = Sink()
+    warn_if_no_role_claim({}, "cognito:groups", log)
+    assert "is not in the pool's claims-emission set" not in log.messages[0]
 
 
 def test_warn_treats_none_claims_as_claimless():

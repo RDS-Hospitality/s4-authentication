@@ -246,7 +246,8 @@ table, and the four AWS steps per app:
    `{base_url}/auth/callback`, sign-out URL `{base_url}/auth/signed-out`.
 2. An entry for the client id in the pool's inbound-federation domain-gate allowlist. Without
    it sign-in is refused.
-3. If the app uses roles: the client in the role Lambda's claims-emission set, plus a Cognito
+3. If the app uses roles: either `S4_AUTH_ROLE_CLAIM=cognito:groups` and a Cognito group per role
+   (apps without a Hasura data layer), or the client in the role Lambda's claims-emission set, plus a Cognito
    group per role.
 4. The session table.
 

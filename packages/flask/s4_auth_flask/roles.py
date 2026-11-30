@@ -49,8 +49,9 @@ def warn_if_no_role_claim(
         _warned_sinks.add(key)
         _sink_refs.append(log)
         log(
-            f's4-auth: the signed-in user\'s token carries no "{role_claim}" claim — this app client is not in '
-            "the pool's claims-emission set (or the pool has no role Lambda). The data layer will apply its "
-            "own default role. Do not remove an admin secret until the emission set includes this client."
+            f's4-auth: the signed-in user\'s token carries no "{role_claim}" claim, so role checks refuse them. '
+            "If roles come from Cognito groups, add the user to a group (Cognito omits the claim for a user "
+            "in none). If a role Lambda emits the claim, add this app client to the pool's emission set; until "
+            "then a Hasura data layer applies its own default role, so do not remove an admin secret."
         )
     return True
