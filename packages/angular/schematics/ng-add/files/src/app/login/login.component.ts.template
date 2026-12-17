@@ -115,6 +115,10 @@ const PROVIDER_LABELS: Record<Provider, string> = {
            standard so the adapter stays a one-copy drop-in with no per-repo
            asset wiring. */
         background: linear-gradient(135deg, #f0f4f8, #d9e2ec);
+        /* The login is light whatever the host app's theme, so it sets its own text
+           colour. Inherited, it is the host's: near-white on white in dark mode. */
+        color: #1f2933;
+        color-scheme: light;
       }
       .auth-card {
         width: 100%;
@@ -124,13 +128,14 @@ const PROVIDER_LABELS: Record<Provider, string> = {
         border: 1px solid #e2e2e2;
         border-radius: 12px;
         background: #fff;
+        color: #1f2933;
         box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
         font-family: system-ui, sans-serif;
         display: flex;
         flex-direction: column;
         gap: 1rem;
       }
-      .auth-card__title { margin: 0; font-size: 1.5rem; text-align: center; }
+      .auth-page .auth-card__title { margin: 0; color: #1f2933; font-size: 1.5rem; text-align: center; }
       .auth-card__hint { margin: 0; color: #555; font-size: 0.875rem; text-align: center; }
       .auth-card__error {
         background: #fdecea; color: #611a15; padding: 0.75rem 1rem;
