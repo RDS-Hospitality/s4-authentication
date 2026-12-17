@@ -11,7 +11,7 @@ everything at its root; it is regenerated per release and is not where developme
 
 ```bash
 # 1. add the Angular package — pinned to a release tag (reproducible; recommended for auth)
-npm i git+https://github.com/RDS-Hospitality/s4-authentication.git#angular-v0.4.0
+npm i git+https://github.com/RDS-Hospitality/s4-authentication.git#angular-v0.4.1
 
 #    …or track the branch tip for the latest build:
 #    npm i git+https://github.com/RDS-Hospitality/s4-authentication.git#angular
