@@ -50,13 +50,18 @@ import { AuthService } from '../auth/auth.service';
   `,
   styles: [
     `
+      /* Same light page as the login, so the text never sits on a dark host background. */
       .callback {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
         display: flex;
         justify-content: center;
         align-items: center;
-        min-height: 50vh;
         font-family: system-ui, sans-serif;
-        color: #555;
+        background: linear-gradient(135deg, #f0f4f8, #d9e2ec);
+        color: #1f2933;
+        color-scheme: light;
       }
     `,
   ],

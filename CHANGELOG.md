@@ -7,6 +7,16 @@ The release process is in [`RELEASING.md`](./RELEASING.md).
 
 ## Unreleased
 
+### s4-auth-angular and @s4/auth-react
+
+Fixed
+- The login title was almost invisible when the host app uses light text in dark mode. The login and
+  callback pages now set their own text colour. The Angular callback page also gets the login page's
+  light background, full screen, as in React.
+- Existing apps keep their installed copy, so each one needs the change by hand. React: replace
+  `src/auth.css`. Angular: copy the `styles` blocks of `login.component.ts` and
+  `callback.component.ts`.
+
 ### s4-auth-flask 0.1.0 (first release; tag `flask-v0.1.0`)
 
 A Flask adapter for server-session apps. Install:

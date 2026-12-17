@@ -1,7 +1,10 @@
 /* S4 React auth adapter — standardized login card.
    Mirrors reference/angular-amplify-v6/login (.auth-page/.auth-card) so the React
    and Angular adapters present the SAME branded login across the fleet. The shared
-   blue-grey gradient is the common template lineage. */
+   blue-grey gradient is the common template lineage.
+
+   The login is light whatever the host app's theme, so every surface here sets its own
+   text colour. Without one it inherits the host's, which in dark mode is near-white. */
 
 /* Full-viewport wrapper. position:fixed (not min-height) so the page centers no
    matter where the host app's router renders /login (drop-in shells vary). */
@@ -14,6 +17,8 @@
   justify-content: center;
   padding: 1rem;
   background: linear-gradient(135deg, #f0f4f8, #d9e2ec);
+  color: #1f2933;
+  color-scheme: light;
 }
 
 .auth-login__card {
@@ -23,6 +28,7 @@
   border: 1px solid #e2e2e2;
   border-radius: 12px;
   background: #fff;
+  color: #1f2933;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
   font-family: system-ui, sans-serif;
   display: flex;
@@ -30,7 +36,8 @@
   gap: 1rem;
 }
 
-.auth-login__title { margin: 0; font-size: 1.5rem; text-align: center; }
+/* Two classes, to win over a host rule such as `.app h1 { color: ... }`. */
+.auth-login .auth-login__title { margin: 0; color: #1f2933; font-size: 1.5rem; text-align: center; }
 
 .auth-login__providers { display: flex; flex-direction: column; gap: 0.75rem; }
 
@@ -76,4 +83,6 @@
   justify-content: center;
   font-family: system-ui, sans-serif;
   background: linear-gradient(135deg, #f0f4f8, #d9e2ec);
+  color: #1f2933;
+  color-scheme: light;
 }
